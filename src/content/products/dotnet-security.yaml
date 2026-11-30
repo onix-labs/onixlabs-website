@@ -5,16 +5,17 @@ title: ".NET Security Library"
 shortTitle: "Security Library"
 pageTitle: "Security Library for .NET"
 description: >-
-    ONIXLabs Security Library for .NET: ECDSA, EdDSA and RSA signatures, ECDH, SHA-3, Merkle trees, encrypted-in-memory
-    secrets and security tokens.
+    ONIXLabs Security Library for .NET: ECDSA, EdDSA and RSA signatures, ECDH and X25519, JOSE, SHA-3, Merkle trees,
+    encrypted-in-memory secrets and security tokens.
 callout: "Comprehensive security for your .NET application"
 lead: "Cryptography and secure data handling for .NET, from hashes and signatures to tokens and secrets kept safe in memory."
 icon: /onixlabs/images/icons/dotnet/dotnet-security-outline.svg
 summary: >-
     Tools for secure data handling and cryptography in .NET. Keys, signatures, hashes, salts and secrets are strongly
-    typed values; ECDSA, EdDSA and RSA sign and verify data, ECDH agrees keys, and a managed FIPS 202 implementation
-    adds SHA-3 and SHAKE. Secrets and private keys stay encrypted in memory, Merkle trees summarise sets of data in a
-    single hash, and security tokens are generated from the characters you choose.
+    typed values; ECDSA, EdDSA and RSA sign and verify data, ECDH and X25519 agree keys, JSON Web Keys, Signatures and
+    Encryption sign and encrypt DIDComm messages, and FIPS 202 adds SHA-3 and SHAKE on every platform. Secrets and
+    private keys stay encrypted in memory, Merkle trees summarise sets of data in a single hash, and security tokens
+    are generated from the characters you choose.
 repositoryUrl: https://github.com/onix-labs/onixlabs-dotnet
 packagesUrl: https://www.nuget.org/packages?q=OnixLabs.Security
 sections:
@@ -34,21 +35,41 @@ sections:
           body: >-
               Sign and verify data with ECDSA, EdDSA and RSA. ECDSA works on any curve the platform supports and with
               any hash algorithm, including SHA-3, in IEEE P1363 or DER format, and RSA supports PKCS #1 v1.5 and PSS
-              padding. Check a signature with a simple true or false, or verify it with an exception on failure.
+              padding. secp256k1 signatures verify on every platform, including those whose own cryptography doesn't
+              support the curve. Check a signature with a simple true or false, or verify it with an exception on
+              failure.
         - title: "Ed25519 in Managed Code"
           body: >-
               EdDSA is a managed implementation of Ed25519 as specified in RFC 8032, with constant-time scalar
               multiplication, tested against the RFC's own vectors and Project Wycheproof's. It doesn't depend on the
-              platform's own support for Ed25519.
+              platform's own support for Ed25519. An Ed25519 public key converts to its X25519 equivalent by the
+              mapping in RFC 7748, refusing invalid keys and points of small order.
         - title: "Key Agreement"
           body: >-
-              ECDH private keys derive a shared secret from another party's public key and return it as a Secret, so the
-              agreed key material is encrypted in memory from the moment it exists.
+              ECDH and X25519 private keys derive a shared secret from another party's public key and return it as a
+              Secret, so the agreed key material is encrypted in memory from the moment it exists. Take it hashed, or
+              raw to feed your own key derivation function. The other party's public key is validated first, so an
+              invalid-curve attack is refused before it starts.
+        - title: "X25519 Everywhere"
+          body: >-
+              X25519 keys work on every supported version of .NET: .NET 11's own implementation is used where the
+              platform provides it, and a constant-time managed implementation, tested against Project Wycheproof's
+              vectors, everywhere else. Both refuse an all-zero shared secret, so the behaviour is the same either way.
+        - title: "JOSE for DIDComm"
+          body: >-
+              JSON Web Keys, JSON Web Signatures and JSON Web Encryption, with exactly what DIDComm Messaging v2.1
+              needs to sign and encrypt messages. Keys convert to and from the library's own key types, with RFC 7638
+              thumbprints; signatures use EdDSA and ES256 to ES512, and verify ES256K too; and encryption covers both
+              anonymous and authenticated encryption on X25519 and the NIST curves, with AES-256-GCM or
+              AES-256-CBC-HMAC-SHA-512 content encryption.
+
+              Signing and key agreement go through interfaces, so private keys can stay inside a key store and never
+              pass through your application.
         - title: "Key Import and Export"
           body: >-
               Keys move in and out in the standard formats: PKCS #8, optionally encrypted with a password,
-              SubjectPublicKeyInfo and PEM, alongside the raw SEC1, PKCS #1 and Ed25519 encodings. Named keys carry
-              their algorithm with them, so a stored key always says what it's for.
+              SubjectPublicKeyInfo and PEM, alongside the raw SEC1, PKCS #1, Ed25519 and X25519 encodings, and JSON Web
+              Keys. Named keys carry their algorithm with them, so a stored key always says what it's for.
         - title: "Hashes"
           body: >-
               Hash computes digests with any HashAlgorithm, including HMAC and SHA-3, over bytes, text, streams or your
@@ -56,9 +77,10 @@ sections:
               and named hashes record the algorithm that produced them.
         - title: "SHA-3 and SHAKE"
           body: >-
-              A fully managed implementation of FIPS 202: SHA3-224, SHA3-256, SHA3-384 and SHA3-512, plus the SHAKE128
-              and SHAKE256 extendable-output functions with an output length of your choosing. Each is a standard .NET
-              HashAlgorithm, so it drops in wherever SHA-2 does.
+              FIPS 202 on every platform: SHA3-224, SHA3-256, SHA3-384 and SHA3-512, plus the SHAKE128 and SHAKE256
+              extendable-output functions with an output length of your choosing. .NET's own SHA-3 is used where the
+              platform supports it, and managed code everywhere else, with identical results. Each is a standard .NET
+              HashAlgorithm with the same static HashData methods as SHA-2, so it drops in wherever SHA-2 does.
         - title: "Merkle Trees"
           body: >-
               Build a Merkle tree from hashes, or from any of your own types that can hash themselves, with whichever
@@ -76,5 +98,5 @@ sections:
               either.
         - title: "Built for Modern .NET"
           body: >-
-              Targets .NET 8, 9 and 10. The security package depends only on the ONIXLabs Core library, and the
+              Targets .NET 8, 9, 10 and 11. The security package depends only on the ONIXLabs Core library, and the
               cryptography package adds only Microsoft's System.Security.Cryptography.Pkcs.
