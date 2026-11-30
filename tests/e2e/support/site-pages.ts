@@ -46,6 +46,7 @@ export const sitePages: ReadonlyArray<SitePage> = [
     { path: '/Documentation/Kotlin/Introduction-To-The-Kotlin-Libraries', title: 'Introduction to the ONIXLabs Kotlin Libraries | ONIXLabs' },
     { path: '/Documentation/CSharp/Syntactic-Sugar-Bitter-Aftertaste', title: 'Syntactic Sugar, Bitter Aftertaste | ONIXLabs' },
     { path: '/Documentation/CSharp/Underscore-Overkill', title: 'Underscore, Overkill | ONIXLabs' },
+    { path: '/Documentation/CSharp/Persistence-Ignorance-Is-Bliss', title: 'Persistence Ignorance Is Bliss | ONIXLabs' },
     { path: '/Documentation/Corda/Flow-Design-Guidelines-1', title: 'Flow Design Guidelines - Part 1 | ONIXLabs' },
     { path: '/Documentation/Corda/Flow-Design-Guidelines-2', title: 'Flow Design Guidelines - Part 2 | ONIXLabs' },
     { path: '/Documentation/Corda/Flow-Design-Guidelines-3', title: 'Flow Design Guidelines - Part 3 | ONIXLabs' },
