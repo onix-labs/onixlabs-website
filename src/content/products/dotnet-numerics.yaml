@@ -51,7 +51,8 @@ sections:
               Moving between binary floating point and decimal is where precision quietly goes missing. ConversionMode
               chooses between the shortest decimal that round-trips, so 0.1 stays 0.1, and the exact binary value the
               float actually holds. ScaleMode decides whether an integer given a scale keeps its digits or its value,
-              and narrowing conversions throw on overflow instead of failing silently.
+              and narrowing conversions throw on overflow instead of failing silently. Float128 and Float256 convert to
+              decimal exactly, rounding once, with the same result on every version of .NET.
         - title: "NumberInfo"
           body: >-
               NumberInfo takes any decimal number apart into its unscaled value, scale, significand, exponent, precision

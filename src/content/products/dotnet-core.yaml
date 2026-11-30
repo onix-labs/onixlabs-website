@@ -26,7 +26,8 @@ sections:
               and Match, Select and SelectMany run the next step only when the last one succeeded.
 
               Every operation has Task and ValueTask overloads, with cancellation, so asynchronous code composes the
-              same way.
+              same way. Result and Optional are closed hierarchies, so with C# 15 the compiler knows a switch over
+              Success and Failure, or Some and None, is complete.
         - title: "Optional Values"
           body: >-
               Optional<T> makes absence explicit, with distinct Some and None states instead of null. Map, flatten and
@@ -62,7 +63,8 @@ sections:
               Base16, Base32, Base58 and Base64 are value types of their own, so encoded text is never mistaken for an
               ordinary string. They parse and format through .NET's standard interfaces, and format providers cover the
               common alphabets: uppercase and lowercase hex; RFC 4648, z-base-32, Geohash, Crockford and Base32hex, with
-              or without padding; and the Bitcoin, Flickr and Ripple alphabets for Base58.
+              or without padding; the Bitcoin, Flickr and Ripple alphabets for Base58; and the URL-safe base64url
+              alphabet for Base64.
         - title: "Binary Conversion"
           body: >-
               IBinaryConvertible, IMemoryBinaryConvertible and ISpanBinaryConvertible give types a standard way to
@@ -92,5 +94,5 @@ sections:
               them.
         - title: "Built for Modern .NET"
           body: >-
-              Targets .NET 8, 9 and 10, uses C# 14 extension members to add guard clauses and helpers where you'd
+              Targets .NET 8, 9, 10 and 11, is built with C# 15, uses extension members to add guard clauses and helpers where you'd
               naturally look for them, and has no third-party dependencies.
