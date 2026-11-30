@@ -51,6 +51,8 @@ export const sitePages: ReadonlyArray<SitePage> = [
     { path: '/Documentation/Corda/Flow-Design-Guidelines-2', title: 'Flow Design Guidelines - Part 2 | ONIXLabs' },
     { path: '/Documentation/Corda/Flow-Design-Guidelines-3', title: 'Flow Design Guidelines - Part 3 | ONIXLabs' },
     { path: '/Documentation/Corda/Relational-Data-And-Pointers', title: 'Relational Data & Pointers | ONIXLabs' },
+    { path: '/Documentation/Corda/Using-The-Identity-Framework', title: 'Using the Corda Identity Framework | ONIXLabs' },
+    { path: '/Documentation/Corda/Governing-Business-Networks-With-BNMS', title: 'Governing Business Networks with BNMS | ONIXLabs' },
     { path: '/Documentation/DotNet/Equality-And-Value-Semantics', title: 'Equality and Value Semantics | ONIXLabs' },
     { path: '/Documentation/DotNet/HashCode-Algorithms-And-Why-They-Matter', title: 'HashCode Algorithms and Why They Matter | ONIXLabs' },
     { path: '/Documentation/DotNet/Understanding-Monads', title: 'Understanding Monads | ONIXLabs' },

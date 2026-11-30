@@ -58,6 +58,29 @@ corda-core:
   path: /Products/Corda/Core
   image: { kind: logo, src: /onixlabs/images/logo/corda.svg, width: 224, height: 224 }
 
+corda-bnms:
+  family: corda
+  title: "Corda BNMS"
+  highlight: "Business networks governed your way"
+  lead: >-
+    Membership and multi-party relationships for Corda business networks, with centralised or decentralised governance.
+    Built on the Identity Framework, so no membership or relationship is trusted until the network has attested to it.
+  action: "Explore BNMS"
+  path: /Products/Corda/Business-Network-Management-System
+  image: { kind: logo, src: /onixlabs/images/logo/corda.svg, width: 224, height: 224 }
+
+corda-identity-framework:
+  family: corda
+  title: "Corda Identity Framework"
+  highlight: "Identity that stays in your control"
+  lead: >-
+    Scalable, privacy-preserving digital identities for people and organisations on Corda, inspired by W3C Verifiable
+    Credentials: claims shared on a need-to-know basis, pointers that keep their data private, and attestations that let
+    others trust them without copying them.
+  action: "Explore the Identity Framework"
+  path: /Products/Corda/Identity-Framework
+  image: { kind: logo, src: /onixlabs/images/logo/corda.svg, width: 224, height: 224 }
+
 kotlin:
   family: kotlin
   title: "Products for Kotlin"
