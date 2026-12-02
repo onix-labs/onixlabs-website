@@ -6,7 +6,7 @@ import rehypeExternalLinks from 'rehype-external-links';
 
 import { site } from './src/config/site';
 import { toCanonicalPath } from './src/config/to-canonical-path';
-import { emitSectionIndexes } from './src/integrations/emit-section-indexes';
+import { emitTrailingSlashPages } from './src/integrations/emit-trailing-slash-pages';
 import { rehypeFocusableCodeBlocks } from './src/markdown/rehype-focusable-code-blocks';
 
 // URLs keep the PascalCase, extension-less paths of the Blazor site (e.g. /Products/DotNet/Core).
@@ -30,7 +30,7 @@ export default defineConfig({
             filter: (page: string): boolean => !page.endsWith('/404'),
             serialize: (item: SitemapItem): SitemapItem => ({ ...item, url: new URL(toCanonicalPath(new URL(item.url).pathname), site.url).href }),
         }),
-        emitSectionIndexes(),
+        emitTrailingSlashPages(),
     ],
     markdown: {
         // Prism rather than Shiki: Shiki colours tokens with inline styles, which the hash-based CSP below blocks, while
