@@ -72,6 +72,19 @@ for (const sitePage of sitePages) {
             expect(text.split(/\s+/).length).toBeGreaterThan(25);
             await context.close();
         });
+
+        // A shared link that 404s gets no social card, and GitHub Pages can't redirect, so every page answers both forms.
+        if (sitePage.path !== '/') {
+            test('resolves with and without a trailing slash, with one canonical URL', async ({ page }: TestArguments): Promise<void> => {
+                for (const url of [sitePage.path, `${sitePage.path}/`]) {
+                    const response: Response | null = await page.goto(url);
+
+                    expect(response?.status(), url).toBe(200);
+                    await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.onixlabs.io${toCanonicalPath(sitePage.path)}`);
+                    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', `https://www.onixlabs.io${expectedCardPath(sitePage.path)}`);
+                }
+            });
+        }
     });
 }
 
@@ -99,17 +112,4 @@ test('every internal link points at a page that exists', async ({ page }: TestAr
     const knownPaths: Set<string> = new Set<string>(sitePages.map((sitePage: SitePage): string => sitePage.path));
     const unknown: string[] = [...paths].filter((linkPath: string): boolean => !knownPaths.has(linkPath));
     expect(unknown).toEqual([]);
-});
-
-// A shared link that 404s gets no social card, and GitHub Pages can't redirect, so every page answers both forms.
-test('every page resolves with and without a trailing slash, with one canonical URL', async ({ page }: TestArguments): Promise<void> => {
-    for (const sitePage of sitePages.filter((candidate: SitePage): boolean => candidate.path !== '/')) {
-        for (const url of [sitePage.path, `${sitePage.path}/`]) {
-            const response: Response | null = await page.goto(url);
-
-            expect(response?.status(), url).toBe(200);
-            await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', `https://www.onixlabs.io${toCanonicalPath(sitePage.path)}`);
-            await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute('content', `https://www.onixlabs.io${expectedCardPath(sitePage.path)}`);
-        }
-    }
 });
