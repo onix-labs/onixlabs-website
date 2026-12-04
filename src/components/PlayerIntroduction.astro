@@ -1,0 +1,108 @@
+---
+import Button from './Button.astro';
+import LogoAura from './LogoAura.astro';
+import SectionHeader from './SectionHeader.astro';
+
+// What ONIXPlayer is, between the hero of its page and its visualisations, laid out as StudioIntroduction is: the player's
+// window glowing on the left, and on the right the introduction and a way into its article in the documentation. Stacks
+// below 60rem, window first.
+---
+<section class="section tone-alt player-introduction" aria-labelledby="player-introduction">
+    <div class="container-wide introduction-layout">
+        <div class="introduction-window zoom-arrive">
+            <LogoAura
+                src="/onixlabs/images/marketing/onixplayer-dark.webp"
+                aura="/onixlabs/images/marketing/onixplayer-aura.webp"
+                width={1600}
+                height={1242}
+                class="introduction-screenshot"
+            />
+        </div>
+        <div class="introduction-copy">
+            <SectionHeader eyebrow="Introducing ONIXPlayer" title="Playing your media" highlight="should be fun" highlightStyle="gradient" id="player-introduction">
+                ONIXPlayer is a free, open-source media player for macOS, Windows and Linux: music, video, MIDI and tracker modules in
+                one glass window, with a real-time visualisation for every track.
+            </SectionHeader>
+            <div class="introduction-details">
+                <p>
+                    Media players came into their own in the early 2000s, with skins, visualisations and a sense that playing your music
+                    was an experience in itself. As streaming took over, they drifted back to the brutalist and functional, and in our
+                    opinion nothing since has lived up to them.
+                </p>
+                <p>
+                    So we built one that does, on every desktop. Drop anything on the window and ONIXPlayer works out how to play it, from
+                    a FLAC album to an MKV film, a MIDI file or an Amiga tracker module.
+                </p>
+            </div>
+            <Button href="/Documentation/ONIXPlayer/Introduction-To-ONIXPlayer" size="large">Read the introduction</Button>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* The glow spreads well past the window, so the band clips it. */
+    .player-introduction {
+        overflow: clip;
+    }
+
+    .introduction-layout {
+        display: grid;
+        gap: 2.5rem;
+    }
+
+    .introduction-window {
+        display: grid;
+        place-items: center;
+        isolation: isolate;
+    }
+
+    /* Stacked, the glow stops short of the label below it, which would lose its contrast. */
+    .introduction-window :global(.introduction-screenshot) {
+        --aura-scale: 1.1;
+        width: min(30rem, 100%);
+    }
+
+    .introduction-copy {
+        display: grid;
+        gap: 2rem;
+        justify-items: start;
+    }
+
+    .introduction-copy :global(.section-header) {
+        max-width: none;
+        margin-bottom: 0;
+    }
+
+    .introduction-copy :global(.section-header h2) {
+        font-size: 2.5rem;
+    }
+
+    .introduction-copy :global(.section-header .lead) {
+        font-size: var(--text-lg);
+    }
+
+    .introduction-copy :global(.gradient-text) {
+        display: block;
+    }
+
+    .introduction-details {
+        display: grid;
+        gap: 1rem;
+        color: var(--text-muted);
+        line-height: 1.65;
+    }
+
+    /* The window is wider than Studio's logo, so it takes half the band rather than two fifths. */
+    @media (min-width: 60rem) {
+        .introduction-layout {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+            gap: 5rem;
+            align-items: center;
+        }
+
+        .introduction-window :global(.introduction-screenshot) {
+            --aura-scale: 1.3;
+            width: 100%;
+        }
+    }
+</style>

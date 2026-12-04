@@ -22,7 +22,7 @@ judged from the graphics processor (`infer-mac-architecture.ts`), and a Mac that
 
 This branch is rebuilding the site on a new design language. `review.md`, if present, records the direction.
 
-- Redesigned: `/`, `/Products`, `/Products/Studio`, `/Products/Aero`, the library pages (`/Products/DotNet`, `/Products/Corda`,
+- Redesigned: `/`, `/Products`, `/Products/Studio`, `/Products/Aero`, `/Products/ONIXPlayer`, the library pages (`/Products/DotNet`, `/Products/Corda`,
   `/Products/Kotlin`, built from `library-pages.yaml`) and every product under them, `/Documentation`, `/About`,
   `/Engineering-With-AI`, `/Consulting`, `/Contact` and `/Legal`. `LibraryHero` opens the library, product, Aero,
   Consulting and Contact pages. The contributor profiles (`/Contributors/<Name>`) are redesigned too.

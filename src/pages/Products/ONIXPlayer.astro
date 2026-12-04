@@ -1,0 +1,439 @@
+---
+import { loadPlayerRelease } from '../../collections/load-player-release';
+import type { PlayerRelease } from '../../collections/player-release';
+import Button from '../../components/Button.astro';
+import Icon from '../../components/Icon.astro';
+import PlatformDownload from '../../components/PlatformDownload.astro';
+import PlayerIntroduction from '../../components/PlayerIntroduction.astro';
+import PlayerWindow from '../../components/PlayerWindow.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { site } from '../../config/site';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+// ONIXPlayer: a hero blooming in the brand spectrum with the player's window under it, an introduction beside a still of
+// the window, the visualisations as four coloured blocks on a dark band, the formats it plays, the details as an
+// editorial list, then the download.
+interface VisualisationGroup {
+    readonly name: string;
+    readonly colour: string;
+    readonly body: string;
+    readonly visualisations: ReadonlyArray<string>;
+}
+
+interface Format {
+    readonly icon: string;
+    readonly title: string;
+    readonly body: string;
+}
+
+interface Detail {
+    readonly title: string;
+    readonly body: string;
+}
+
+const repositoryUrl: string = 'https://github.com/onix-labs/onixlabs-media-player';
+const releasesUrl: string = `${repositoryUrl}/releases`;
+const release: PlayerRelease | undefined = await loadPlayerRelease();
+
+// As they're grouped in the player's menu (the README of onixlabs-media-player).
+const visualisationGroups: ReadonlyArray<VisualisationGroup> = [
+    {
+        name: 'Bars & Waves',
+        colour: 'waves',
+        body: 'Spectrums and waveforms, from a classic frequency analyser to two waveforms orbiting like binary black holes.',
+        visualisations: ['Analyzer', 'Classic', 'Modern', 'Plasma', 'Infinity', 'Neon', 'Hawking', 'Onix'],
+    },
+    {
+        name: 'Signature',
+        colour: 'signature',
+        body: "Reactor's concentric colour tower and the scenes built from it. Bass hits flip the swirl and jump the palette.",
+        visualisations: ['Reactor', 'Spotlight', 'Singularity'],
+    },
+    {
+        name: 'Nostalgia',
+        colour: 'nostalgia',
+        body: 'Zooms, warps, ripples and spirals that draw the picture into itself as the music plays.',
+        visualisations: ['Twirl', 'Warp', 'Ripple', 'Pulsar', 'Hallucia'],
+    },
+    {
+        name: 'Simple',
+        colour: 'simple',
+        body: "For when you'd rather keep it calm: the logo, the track's own album art, or nothing at all.",
+        visualisations: ['Logo', 'Album Art', 'Blank'],
+    },
+];
+
+const formats: ReadonlyArray<Format> = [
+    {
+        icon: 'music-notes',
+        title: 'Music',
+        body: 'MP3, FLAC, WAV, OGG, M4A, AAC and WMA, out of the box, with a visualisation filling the window.',
+    },
+    {
+        icon: 'film-strip',
+        title: 'Video',
+        body: "MP4, M4V, MKV, AVI, WebM and MOV. Anything the desktop can't show natively is transcoded on the fly, on the graphics hardware where it can be.",
+    },
+    {
+        icon: 'piano-keys',
+        title: 'MIDI',
+        body: 'Synthesised with FluidSynth and a SoundFont of your choice. Install several and switch between them.',
+    },
+    {
+        icon: 'cassette-tape',
+        title: 'Tracker modules',
+        body: 'Oktalyzer, MOD, XM, S3M and IT modules from the Amiga era onwards, with full visualisation support.',
+    },
+    {
+        icon: 'globe',
+        title: 'Internet media',
+        body: 'Open a URL to stream audio and video straight away, or download it to a folder you choose and play it from there.',
+    },
+    {
+        icon: 'playlist',
+        title: 'Playlists',
+        body: 'Drag and drop to build one, then shuffle, repeat and let it run. Playlists save as .opp files, and recent ones are a click away.',
+    },
+];
+
+const details: ReadonlyArray<Detail> = [
+    {
+        title: 'Sound, shaped',
+        body: 'A 10-band graphic equaliser, from 31 Hz to 16 kHz, applies to all audio, MIDI and video soundtracks included, with Flat, Rock, Pop, Jazz, Bass Boost, Vocal and Treble Boost presets.',
+    },
+    {
+        title: 'Picture, adjusted',
+        body: 'Pick an audio track by language, show embedded or external subtitles, change the aspect ratio, flip the picture, and adjust its colour as it plays with Vivid, Warm, Cool, Soft, Noir and Night presets.',
+    },
+    {
+        title: 'Fullscreen',
+        body: 'Double-click for a clean fullscreen view. The controls appear when you move the mouse and hide again on their own, and Escape takes you back.',
+    },
+    {
+        title: 'Miniplayer',
+        body: 'A compact player that floats above your other windows, snaps to the edges of the screen and remembers where you left it. It can appear by itself when the main window loses focus.',
+    },
+    {
+        title: 'A clear screen',
+        body: 'Ctrl or Cmd + D stops playback, clears the playlist and recent files, and closes the window, all at once.',
+    },
+    {
+        title: 'Nothing to install',
+        body: "FFmpeg and FluidSynth ship inside the app on every platform. yt-dlp, for media from websites, is downloaded the first time it's needed, and MIDI needs only a SoundFont, chosen during setup.",
+    },
+];
+---
+<BaseLayout
+    title="ONIXPlayer: The Media Player for macOS, Windows and Linux"
+    description="ONIXPlayer is an open-source media player for macOS, Windows and Linux: music, video, MIDI and tracker modules in one window, with real-time visualisations."
+    path="/Products/ONIXPlayer"
+    breadcrumbs={[
+        { name: 'Home', path: '/' },
+        { name: 'Products', path: '/Products' },
+        { name: 'ONIXPlayer', path: '/Products/ONIXPlayer' },
+    ]}
+    structuredData={[
+        {
+            '@type': 'SoftwareApplication',
+            '@id': `${site.url}/Products/ONIXPlayer#software`,
+            name: 'ONIXPlayer',
+            applicationCategory: 'MultimediaApplication',
+            operatingSystem: 'macOS, Windows, Linux',
+            description: 'A media player for music, video, MIDI and tracker modules, with real-time visualisations.',
+            url: `${site.url}/Products/ONIXPlayer`,
+            publisher: { '@id': `${site.url}/#organization` },
+        },
+    ]}
+>
+    <section class="hero-bloom player-page-hero" aria-labelledby="player-title">
+        <div class="player-page-copy">
+            <h1 id="player-title" class="display blur-in">
+                ONIXPlayer{' '}
+                <span class="gradient-text">Entertainment everywhere</span>
+            </h1>
+            <p class="lead blur-in">
+                A media player that's fun again. Music, video, MIDI and tracker modules play side by side in one glass window, and every
+                track comes with a real-time visualisation to watch.
+            </p>
+            <div class="button-pair player-page-actions">
+                <PlatformDownload release={release} releasesUrl={releasesUrl} />
+                <Button href={repositoryUrl} variant="ghost" size="large" trailingIcon="arrow-right-bold" external>View on GitHub</Button>
+            </div>
+        </div>
+        <div class="player-page-stage">
+            <div class="window-light" aria-hidden="true"></div>
+            <PlayerWindow />
+        </div>
+    </section>
+
+    <PlayerIntroduction />
+
+    <section class="section tone-dark" aria-labelledby="player-visualisations">
+        <div class="container-wide">
+            <SectionHeader title="Music" highlight="worth watching" highlightStyle="gradient" id="player-visualisations" centered>
+                Visualisations are the heart of ONIXPlayer, not an afterthought. Every audio-reactive one responds to the music as it plays,
+                can be tuned for sensitivity, trails, line width and glow, and crossfades into the next with a fade, zoom, shrink or blur.
+            </SectionHeader>
+            <ul class="grid visualisation-groups" role="list">
+                {visualisationGroups.map((group: VisualisationGroup) => (
+                    <li class:list={['visualisation-group family-block reveal-scale', `group-${group.colour}`]}>
+                        <h3>{group.name}</h3>
+                        <p>{group.body}</p>
+                        <ul class="visualisation-names" role="list">
+                            {group.visualisations.map((name: string) => <li>{name}</li>)}
+                        </ul>
+                    </li>
+                ))}
+            </ul>
+        </div>
+    </section>
+
+    <section class="section" aria-labelledby="player-formats">
+        <div class="container-wide">
+            <SectionHeader title="One window" highlight="for everything" id="player-formats">
+                Drop files on the window and they join the playlist, whatever they are. ONIXPlayer works out how each one should be
+                played.
+            </SectionHeader>
+            <div class="grid grid-3 formats">
+                {formats.map((format: Format) => (
+                    <article class="format reveal">
+                        <span class="icon-chip"><Icon name={format.icon} /></span>
+                        <h3>{format.title}</h3>
+                        <p>{format.body}</p>
+                    </article>
+                ))}
+            </div>
+        </div>
+    </section>
+
+    <section class="section tone-alt" aria-labelledby="player-details">
+        <div class="container-wide">
+            <SectionHeader title="Made to be" highlight="lived with" id="player-details" centered>
+                The details that make a player one you keep open all day.
+            </SectionHeader>
+            <div class="detail-list">
+                {details.map((detail: Detail, index: number) => (
+                    <article class="detail-row reveal">
+                        <div class="detail-name">
+                            <span class="detail-index" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+                            <h3>{detail.title}</h3>
+                        </div>
+                        <p class="detail-body">{detail.body}</p>
+                    </article>
+                ))}
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="download" aria-labelledby="player-download">
+        <div class="container-wide">
+            <SectionHeader title="Try" highlight="ONIXPlayer" highlightStyle="gradient" id="player-download" centered class="player-closing-header">
+                ONIXPlayer is open source under the MIT License, and runs on macOS (Apple silicon and Intel), Windows and Linux.
+            </SectionHeader>
+            <div class="button-pair download-actions">
+                <PlatformDownload release={release} releasesUrl={releasesUrl} />
+                <Button href={repositoryUrl} variant="ghost" size="large" trailingIcon="arrow-right-bold" external>View on GitHub</Button>
+            </div>
+        </div>
+    </section>
+</BaseLayout>
+
+<style>
+    .player-page-hero {
+        padding-block: clamp(3.5rem, 2.5rem + 5vw, 7rem) clamp(4rem, 3rem + 5vw, 8rem);
+        overflow: clip;
+    }
+
+    .player-page-copy {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        gap: 1.4rem;
+        justify-items: center;
+        width: min(100% - 2 * var(--gutter), 76rem);
+        margin-inline: auto;
+        text-align: center;
+    }
+
+    .player-page-copy h1 {
+        color: var(--heading);
+        font-family: var(--font-display);
+        font-weight: 600;
+    }
+
+    .player-page-copy h1 .gradient-text {
+        display: block;
+    }
+
+    /* The full text colour rather than the muted one: the bloom reaches up behind this. */
+    .player-page-copy .lead {
+        --blur-delay: 250ms;
+        max-width: var(--lead-width);
+        color: var(--text);
+        text-wrap: balance;
+    }
+
+    .player-page-actions {
+        margin-top: 0.6rem;
+    }
+
+    /* The window sits on the bloom, with the brand light behind it for its glass to catch. It's sized by its container. */
+    .player-page-stage {
+        position: relative;
+        z-index: 1;
+        width: min(100% - 2 * var(--gutter), 60rem);
+        margin: clamp(3rem, 2rem + 4vw, 5rem) auto 0;
+        container-type: inline-size;
+    }
+
+    .visualisation-groups {
+        isolation: isolate;
+    }
+
+    @media (min-width: 40rem) {
+        .visualisation-groups {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+    }
+
+    @media (min-width: 72rem) {
+        .visualisation-groups {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+    }
+
+    /* Each group runs between two neighbouring colours of the brand spectrum, in its order. */
+    .group-waves {
+        --family-from: var(--brand-amber);
+        --family-to: var(--brand-rose);
+    }
+
+    .group-signature {
+        --family-from: var(--brand-rose);
+        --family-to: var(--brand-violet);
+    }
+
+    .group-nostalgia {
+        --family-from: var(--brand-violet);
+        --family-to: var(--brand-cyan);
+    }
+
+    .group-simple {
+        --family-from: var(--brand-cyan);
+        --family-to: var(--brand-green);
+    }
+
+    .visualisation-group {
+        display: grid;
+        grid-template-rows: auto 1fr auto;
+        gap: 0.75rem;
+        padding: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+        border-radius: var(--radius-xl);
+        corner-shape: var(--corner-shape);
+    }
+
+    .visualisation-group h3 {
+        font-size: var(--text-2xl);
+        letter-spacing: -0.02em;
+    }
+
+    .visualisation-group > p {
+        margin: 0;
+        color: var(--text-muted);
+        line-height: 1.55;
+    }
+
+    .visualisation-names {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+    }
+
+    /* Darker than the block, so the white names keep their contrast on every colour. */
+    .visualisation-names li {
+        padding: 0.35rem 0.75rem;
+        border-radius: var(--radius-pill);
+        background: rgba(0, 0, 0, 0.24);
+        font-size: var(--text-sm);
+        font-weight: 500;
+    }
+
+    .formats {
+        gap: 2.5rem 3rem;
+    }
+
+    .format {
+        display: grid;
+        align-content: start;
+        justify-items: start;
+        gap: 0.6rem;
+    }
+
+    .format h3 {
+        margin-top: 0.35rem;
+        font-size: var(--text-xl);
+    }
+
+    .format p {
+        color: var(--text-muted);
+        font-size: var(--text-base);
+        line-height: 1.55;
+    }
+
+    .detail-row {
+        display: grid;
+        gap: 0.75rem 4rem;
+        padding-block: clamp(1.5rem, 1.2rem + 1vw, 2.25rem);
+    }
+
+    /* Rules between the rows only, not above the first or below the last. */
+    .detail-row + .detail-row {
+        border-top: 1px solid var(--border);
+    }
+
+    @media (min-width: 56rem) {
+        .detail-row {
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+        }
+    }
+
+    .detail-name {
+        display: grid;
+        align-content: start;
+        gap: 0.4rem;
+    }
+
+    .detail-index {
+        color: var(--label);
+        font-family: var(--font-mono);
+        font-size: var(--text-xs);
+        font-weight: 600;
+        letter-spacing: 0.12em;
+    }
+
+    .detail-name h3 {
+        font-size: var(--text-2xl);
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+    }
+
+    .detail-body {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: var(--text-lg);
+        line-height: 1.6;
+    }
+
+    :global(.player-closing-header h2) {
+        font-size: var(--text-4xl);
+    }
+
+    #download :global(.player-closing-header) {
+        margin-bottom: 2.5rem;
+    }
+
+    .download-actions {
+        margin-inline: auto;
+    }
+</style>

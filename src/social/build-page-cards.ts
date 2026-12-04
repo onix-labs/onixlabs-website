@@ -26,7 +26,6 @@ export function buildPageCards(): ReadonlyArray<StatementCard> {
             highlight: 'Enterprise stack for .NET',
             ...productAppearances.aero,
         },
-        // ONIXPlayer has no page of its own yet: this is published for sharing by hand, worded as its section of /Products is.
         {
             kind: SocialCardKind.Statement,
             path: '/Products/ONIXPlayer',

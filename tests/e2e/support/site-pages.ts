@@ -6,6 +6,7 @@ export const sitePages: ReadonlyArray<SitePage> = [
     { path: '/Products', title: 'Products | ONIXLabs' },
     { path: '/Products/Studio', title: 'ONIXLabs Studio: The Agentic Development Environment' },
     { path: '/Products/Aero', title: 'Aero: The Modular .NET Suite for Enterprise Engineering | ONIXLabs' },
+    { path: '/Products/ONIXPlayer', title: 'ONIXPlayer: The Media Player for macOS, Windows and Linux | ONIXLabs' },
     { path: '/Products/DotNet', title: '.NET Libraries | ONIXLabs' },
     { path: '/Products/DotNet/Core', title: 'Core Library for .NET | ONIXLabs' },
     { path: '/Products/DotNet/Numerics', title: 'Numerics Library for .NET | ONIXLabs' },
