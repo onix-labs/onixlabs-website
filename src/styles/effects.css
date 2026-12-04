@@ -231,10 +231,12 @@
 /* Brand light behind a product window, for its glass to catch. Still, because blurring moving content is expensive. Its
    parent must be positioned, and the window after it too, so it paints above this. The grain sits over the blurred colour
    rather than in it, which would blur it away, to break up the bands the gradient would otherwise show. Those are widest
-   in the blur's faint outer tail, so the grain reaches past that at full strength before it fades. */
+   in the blur's faint outer tail, so the grain reaches past that at full strength before it fades. It lets clicks through:
+   the grain reaches well beyond the window, over whatever sits beside it. */
 .window-light {
     position: absolute;
     inset: 4% -7% -8%;
+    pointer-events: none;
 }
 
 .window-light::before,
