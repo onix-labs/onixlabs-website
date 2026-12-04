@@ -4,7 +4,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import type { Metadata, OutputInfo } from 'sharp';
 
-// The glow behind each glass icon (GlassAura), the Aero image (AeroShowcase) and the Studio and Aero logos (LogoAura) used to be the browser blurring
+// The glow behind each glass icon (GlassAura), the Aero image (AeroShowcase), the Studio and Aero logos and the ONIXPlayer window (LogoAura) used to be the browser blurring
 // a second copy of the image with filter: blur(). iOS Safari clips a filtered layer to its parent's box while an
 // ancestor animates, and the blur costs the GPU on every frame, so the glows are rendered here instead: the image on a
 // canvas 2.2 times its size (room for the blur to spread), blurred, then graded with the same arithmetic as CSS's
@@ -15,6 +15,7 @@ const padding: number = 0.6; // Each side, as a fraction of the image's width: t
 const iconBlur: number = 0.26; // The blur's standard deviation, as a fraction of the image's width.
 const aeroBlur: number = 0.12; // The Aero image is mostly empty space between its modules, so its colours need less spreading.
 const wordmarkBlur: number = 0.2; // Less than an icon's: the Aero wordmark's colours are only a third of its width.
+const playerBlur: number = 0.16; // The ONIXPlayer window is wide, and its colour fills most of it.
 const thickening: number = 0.02; // How far colours spread to join up, as a fraction of the width, before their alpha is raised.
 const thickeningGain: number = 8;
 const greyChroma: number = 40; // Channels closer together than this make a grey.
@@ -134,3 +135,7 @@ const aeroColours: Buffer = await keepColours(path.join(imagesRoot, 'logo/aero-d
 await renderAura(aeroColours, path.join(imagesRoot, 'logo/aero-aura.webp'), wordmarkGrade, wordmarkBlur);
 await renderAura(aeroColours, path.join(imagesRoot, 'logo/aero-aura-dark.webp'), wordmarkDarkGrade, wordmarkBlur);
 await renderAll([path.join(imagesRoot, 'marketing/aero.webp'), path.join(imagesRoot, 'marketing/aero-dark.webp')], aeroBlur);
+// The ONIXPlayer window's glow comes from its visualisation alone: its grey frame and shadow would muddy the pink.
+const playerColours: Buffer = await keepColours(path.join(imagesRoot, 'marketing/onixplayer-dark.webp'));
+await renderAura(playerColours, path.join(imagesRoot, 'marketing/onixplayer-aura.webp'), logoGrade, playerBlur);
+await renderAura(playerColours, path.join(imagesRoot, 'marketing/onixplayer-aura-dark.webp'), logoDarkGrade, playerBlur);
