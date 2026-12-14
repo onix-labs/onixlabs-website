@@ -36,4 +36,12 @@ describe('isCurrentPath', (): void => {
 
         expect(isMatch).toBe(false);
     });
+
+    it('never matches a link to another site', (): void => {
+        const tools: NavigationItem = { label: 'Tools', path: 'https://tools.onixlabs.io/', exact: true };
+
+        const isMatch: boolean = isCurrentPath(tools, '/');
+
+        expect(isMatch).toBe(false);
+    });
 });
