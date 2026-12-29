@@ -329,8 +329,10 @@
         animation: marquee 45s linear infinite;
     }
 
-    .gradient-text {
-        animation: shimmer 10s linear infinite;
+    /* Once, then still: moving a background repaints the text on the main thread, so a shimmer that never ended would keep
+       every page redrawing for as long as it was open. A pair of colours has no spare gradient to move through. */
+    .gradient-text:not(.text-pair) {
+        animation: shimmer 4s var(--ease-in-out);
     }
 
     /*

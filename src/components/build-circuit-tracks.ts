@@ -86,6 +86,9 @@ export function buildCircuitTracks(centre: number, chipEdge: number): ReadonlyAr
                 path: toPath(points),
                 tone: side.tone,
                 electron: shapeIndex % 2 === 1,
+                shape: shapeIndex,
+                turns: side.turns,
+                mirrored: side.mirrored,
                 duration,
                 begin: -duration * (((index * 7) % 10) / 10),
             };

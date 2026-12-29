@@ -9,7 +9,8 @@ Astro 7, static output, deployed to GitHub Pages. Every page is rendered to HTML
 client-side JavaScript is the theme switch, the contact-form prefill and its Cloudflare Turnstile bot check (loaded
 only once a visitor starts filling in the form; Formspree verifies the token), the download buttons (which swap in the installer
 for the visitor's platform and hide on phones and tablets), the Player video (which starts when it scrolls near), the
-article outline's scrollspy, and a hold before the Studio hero's first turn. The mobile menu (popover API) and the docs
+article outline's scrollspy, a hold before the Studio hero's first turn, and the stepping of the Studio showcases'
+stacking order. The mobile menu (popover API) and the docs
 sidebar (`<details>`) work without it. Keep it that way: content must never depend on JavaScript to appear.
 
 The build looks up the latest Studio and ONIXPlayer releases on GitHub (`src/collections/load-studio-release.ts` and
@@ -58,9 +59,10 @@ what exists before adding new styles:
   entrance-only: content animates in as it arrives and never animates on the way out, and nothing in a hero starts at
   `opacity: 0` (see the rendering rules). All motion is CSS-only, is off under `prefers-reduced-motion`, and leaves
   content fully visible where it can't run. The electrons in `AiCircuitSection` are CSS too: their keyframes are
-  computed in the component and emitted as a stylesheet whose hash it adds with `Astro.csp.insertStyleHash`. Don't use
-  SMIL to animate a CSS property (`opacity`, `stroke-*` and so on): Firefox applies it as an inline style, which the CSP
-  refuses. `hold-first-showcase-turn.ts` only delays a CSS animation that runs without it.
+  computed (`build-electron-shape.ts`), only ever transforms and opacity, and emitted as a stylesheet whose hash the
+  component adds with `Astro.csp.insertStyleHash`. Don't use SMIL to animate a CSS property (`opacity`, `stroke-*` and so
+  on): Firefox applies it as an inline style, which the CSP refuses. `hold-first-showcase-turn.ts` only delays a CSS
+  animation that runs without it, and `step-screen-stacks.ts` only saves one from redrawing the page between swaps.
 - **Components** (`src/components/`): `src/components/ui/` holds the Stride controls (`Card`, `Accordion`, `Modal`,
   `Tabs`, form inputs and so on), shown on the design pages and available to any page. `StudioHero` is the home page
   hero and `LibraryHero` opens the library, product, Aero, Consulting and Contact pages. `SectionHeader` gives the eyebrow, `<h2>`
@@ -95,6 +97,12 @@ These came from real defects on iPhones and from the Lighthouse budget, so they 
   `grayscale`, not `blur`). One `z-index`, `visibility` or `blur` in the same keyframes keeps the whole animation on the
   main thread, where it stutters while a first visit is still loading. Give those their own animation on the same timing,
   as `showcase-stack`, `shot-wait` and `blur-in-sharpen` do.
+- **Nothing on the main thread runs forever.** One endless main-thread animation (a moving background, a `stroke-dash*`,
+  a `z-index`, even stepped) redraws the page on every frame, on screen or off, and makes the browser update every other
+  running animation with it. Looping motion must be all compositor properties; anything else plays once, as the
+  `.gradient-text` shimmer does, or is moved on only when it changes, as `step-screen-stacks.ts` does. Lighthouse doesn't
+  catch this: it measures loading, not the page at rest. Where a section runs many animations, give it
+  `content-visibility: auto`, as `TechnologyMarquee` has, so the browser skips them off screen.
 - **Edges are inset shadows**, via `--edge-shadow`, never top and bottom borders.
 - **Nothing in a hero starts at `opacity: 0`.** The largest element on a phone's first screen is usually the hero copy
   or the first screenshot; hiding it, even briefly, is what Lighthouse measures as LCP. Entrances may slide, scale or
@@ -102,8 +110,10 @@ These came from real defects on iPhones and from the Lighthouse budget, so they 
   fine where a fade isn't: `StudioHero` holds its rising copy beneath the opaque front screen (`copy-behind`), so the
   blurred text never washes over the window.
 - **Images are served at the size they're shown.** The Studio screenshots have half-size copies (`-856.webp`, from
-  `scripts/generate-studio-sizes.ts`) and a `srcset` with `sizes` wherever they appear; the first screenshot in a hero
-  is `loading="eager"` with `fetchpriority="high"`, the rest lazy. New large images need the same treatment.
+  `scripts/generate-studio-sizes.ts`) and a `srcset` with `sizes` wherever they appear; the screenshots
+  are all lazy, so the hidden theme's never downloads, and the first in a hero is fetched early by `StudioScreenPreload`.
+  Screens that start out of sight wait until shortly before their turn (`screen-wait`). New large images need the same
+  treatment.
 - **Video starts on demand.** `video[data-lazy-video]` carries its source in `data-src`, and
   `initialise-lazy-video.ts` loads and plays it when it scrolls near; keep videos short loops (the Player's is 59s,
   about 3.2MB, H.264 MP4 for Safari) with a poster image beneath that matches the video's first frame.

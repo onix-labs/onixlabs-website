@@ -9,8 +9,8 @@ interface Props {
 // way out. Transforms don't register with view timelines, so instead every logo gets an equal slot and the loop is
 // anchored on the middle: each logo's arrival there is then a fixed fraction of the loop, which its own animation is
 // delayed to match. The real list is the middle of three copies, so the row always reaches both edges. The CSS mirrors
-// the number of technologies (--count, the --i rules): change them together.
-//
+// the number of technologies (--count, the --i rules): change them together. While the strip is off screen the browser skips
+// it: otherwise its hundred or so animations would be brought up to date on every frame of scrolling anywhere on the page.
 const { technologies }: Props = Astro.props;
 const copies: ReadonlyArray<boolean> = [true, false, true];
 ---
@@ -39,6 +39,8 @@ const copies: ReadonlyArray<boolean> = [true, false, true];
         --slot: 9rem;
         --count: 18;
         --marquee-loop: 60s;
+        content-visibility: auto;
+        contain-intrinsic-block-size: auto 18.8rem;     /* Its height, for the page's length before it's first drawn. */
     }
 
     li {
