@@ -2,17 +2,23 @@
 import Button from './Button.astro';
 import PlatformDownload from './PlatformDownload.astro';
 import SectionHeader from './SectionHeader.astro';
+import StudioScreenPreload from './StudioScreenPreload.astro';
 import { loadStudioRelease } from '../collections/load-studio-release';
 import { studioScreens } from '../config/studio-screens';
 import type { StudioRelease } from '../collections/studio-release';
 import type { StudioScreen } from './studio-screen';
 
 // ONIXLabs Studio on the Products page: the pitch beside a window showing one screen at a time, with brand light behind
-// it. On each beat the front screen scales up and fades away to reveal the next one behind it. All CSS: under reduced motion
-// (or without animation support) it holds the first screen.
+// it. On each beat the front screen scales up and fades away to reveal the next one behind it. All CSS, apart from
+// step-screen-stacks.ts: under reduced motion (or without animation support) it holds the first screen. Every screenshot is
+// lazy, so the other theme's never downloads; the first is preloaded, and those after the second wait until shortly before
+// their turn (screen-wait).
 const releasesUrl: string = 'https://github.com/onix-labs/onixlabs-studio/releases';
 const release: StudioRelease | undefined = await loadStudioRelease();
+const sizes: string = '(min-width: 72rem) 42vw, 92vw';
+const firstScreen: StudioScreen | undefined = studioScreens[0];
 ---
+{firstScreen !== undefined && <StudioScreenPreload screen={firstScreen.id} sizes={sizes} />}
 <section class="section studio-product" aria-labelledby="onixlabs-studio">
     <div class="container-wide product-split">
         <div class="product-split-content rise">
@@ -34,11 +40,11 @@ const release: StudioRelease | undefined = await loadStudioRelease();
                             class="shot-light"
                             src={`/onixlabs/images/studio/${screen.id}-l.webp`}
                             srcset={`/onixlabs/images/studio/${screen.id}-l-856.webp 856w, /onixlabs/images/studio/${screen.id}-l.webp 1712w`}
-                            sizes="(min-width: 72rem) 42vw, 92vw"
+                            sizes={sizes}
                             alt={screen.alt}
                             width={1712}
                             height={1112}
-                            loading={index === 0 ? 'eager' : 'lazy'}
+                            loading="lazy"
                             fetchpriority={index === 0 ? 'high' : 'low'}
                             decoding="async"
                         />
@@ -46,11 +52,11 @@ const release: StudioRelease | undefined = await loadStudioRelease();
                             class="shot-dark"
                             src={`/onixlabs/images/studio/${screen.id}-d.webp`}
                             srcset={`/onixlabs/images/studio/${screen.id}-d-856.webp 856w, /onixlabs/images/studio/${screen.id}-d.webp 1712w`}
-                            sizes="(min-width: 72rem) 42vw, 92vw"
+                            sizes={sizes}
                             alt={screen.alt}
                             width={1712}
                             height={1112}
-                            loading={index === 0 ? 'eager' : 'lazy'}
+                            loading="lazy"
                             fetchpriority={index === 0 ? 'high' : 'low'}
                             decoding="async"
                         />
@@ -109,7 +115,7 @@ const release: StudioRelease | undefined = await loadStudioRelease();
         .dissolve-shot {
             animation:
                 dissolve 50s cubic-bezier(0.65, 0, 0.35, 1) infinite,
-                dissolve-stack 50s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+                dissolve-stack 50s step-end infinite;
         }
 
         .dissolve-shot:nth-child(2) { animation-delay: -45s; }
@@ -121,6 +127,18 @@ const release: StudioRelease | undefined = await loadStudioRelease();
         .dissolve-shot:nth-child(8) { animation-delay: -15s; }
         .dissolve-shot:nth-child(9) { animation-delay: -10s; }
         .dissolve-shot:nth-child(10) { animation-delay: -5s; }
+
+        /* Out of the layout, so a lazy image isn't fetched, until a few seconds before its screen first shows. All delay
+           and no duration, because an animation that's only waiting costs nothing. */
+        .dissolve-shot:nth-child(n + 3) img { animation: screen-wait 1ms step-end var(--fetch-delay) backwards; }
+        .dissolve-shot:nth-child(3) { --fetch-delay: 5s; }
+        .dissolve-shot:nth-child(4) { --fetch-delay: 10s; }
+        .dissolve-shot:nth-child(5) { --fetch-delay: 15s; }
+        .dissolve-shot:nth-child(6) { --fetch-delay: 20s; }
+        .dissolve-shot:nth-child(7) { --fetch-delay: 25s; }
+        .dissolve-shot:nth-child(8) { --fetch-delay: 30s; }
+        .dissolve-shot:nth-child(9) { --fetch-delay: 35s; }
+        .dissolve-shot:nth-child(10) { --fetch-delay: 40s; }
     }
 
     /* No blur on the leaving screen: it would move pixels on every frame, which only the main thread can draw. */
@@ -132,7 +150,11 @@ const release: StudioRelease | undefined = await loadStudioRelease();
     }
 
     @keyframes dissolve-stack {
-        0%, 10% { z-index: 2; }
-        10.01%, 100% { z-index: 1; }
+        0% { z-index: 2; }
+        10%, 100% { z-index: 1; }
+    }
+
+    @keyframes screen-wait {
+        from { display: none; }
     }
 </style>

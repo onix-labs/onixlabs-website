@@ -1,6 +1,7 @@
 ---
 import Button from './Button.astro';
 import PlatformDownload from './PlatformDownload.astro';
+import StudioScreenPreload from './StudioScreenPreload.astro';
 import { loadStudioRelease } from '../collections/load-studio-release';
 import type { StudioRelease } from '../collections/studio-release';
 import { studioScreens } from '../config/studio-screens';
@@ -10,14 +11,18 @@ import type { StudioScreen } from './studio-screen';
 // sharpen and rise out from behind it, then the windows waiting behind it fly out to either side. The showcase has one
 // screen front and centre, with two waiting behind it on each side. On each beat the showcase scales up and
 // fades away while the next screen takes its place, from the left and then from the right, and those behind move up.
-// All CSS, apart from hold-first-showcase-turn.ts: under reduced motion (or without animation support) it holds its first arrangement. The background is grey
+// All CSS, apart from hold-first-showcase-turn.ts and
+// step-screen-stacks.ts: under reduced motion (or without animation support) it holds its first arrangement. The background is grey
 // at the top, melting into the header, and blooms into the full brand spectrum at the bottom.
 //
-// Every screenshot is lazy, so the other theme's variant never downloads; the first is fetched at high priority and the
-// rest at low.
+// Every screenshot is lazy, so the other theme's variant never downloads; the first is preloaded, and the five that start
+// out of sight aren't fetched until shortly before their turn (screen-wait).
 const releasesUrl: string = 'https://github.com/onix-labs/onixlabs-studio/releases';
 const release: StudioRelease | undefined = await loadStudioRelease();
+const sizes: string = '(max-width: 40rem) 80vw, 68vw';
+const firstScreen: StudioScreen | undefined = studioScreens[0];
 ---
+{firstScreen !== undefined && <StudioScreenPreload screen={firstScreen.id} sizes={sizes} />}
 <section class="hero-bloom studio-hero" aria-labelledby="studio-title">
     <div class="studio-copy">
         <h1 id="studio-title" class="display studio-title blur-in">
@@ -37,11 +42,11 @@ const release: StudioRelease | undefined = await loadStudioRelease();
                     class="shot-light"
                     src={`/onixlabs/images/studio/${screen.id}-l.webp`}
                     srcset={`/onixlabs/images/studio/${screen.id}-l-856.webp 856w, /onixlabs/images/studio/${screen.id}-l.webp 1712w`}
-                    sizes="(max-width: 40rem) 80vw, 68vw"
+                    sizes={sizes}
                     alt={screen.alt}
                     width={1712}
                     height={1112}
-                    loading={index === 0 ? 'eager' : 'lazy'}
+                    loading="lazy"
                     fetchpriority={index === 0 ? 'high' : 'low'}
                     decoding="async"
                 />
@@ -49,11 +54,11 @@ const release: StudioRelease | undefined = await loadStudioRelease();
                     class="shot-dark"
                     src={`/onixlabs/images/studio/${screen.id}-d.webp`}
                     srcset={`/onixlabs/images/studio/${screen.id}-d-856.webp 856w, /onixlabs/images/studio/${screen.id}-d.webp 1712w`}
-                    sizes="(max-width: 40rem) 80vw, 68vw"
+                    sizes={sizes}
                     alt={screen.alt}
                     width={1712}
                     height={1112}
-                    loading={index === 0 ? 'eager' : 'lazy'}
+                    loading="lazy"
                     fetchpriority={index === 0 ? 'high' : 'low'}
                     decoding="async"
                 />
@@ -163,8 +168,8 @@ const release: StudioRelease | undefined = await loadStudioRelease();
     /*
      * Each of the ten screens runs the same fifty-second sequence of ten five-second beats, offset by its place in the
      * queue: waiting at the back for two beats, at the front for two, showcased for one, then gone for five. Because
-     * screens alternate sides, a side only moves up every other beat. The z-index rises through the showcase beat so
-     * the leaving screen stays above the one arriving.
+     * screens alternate sides, a side only moves up every other beat. The z-index is highest for the leaving screen, so
+     * it stays above the one arriving.
      */
     /*
      * The entrance: the showcase pops down into place while the copy sharpens and rises out from behind it. The copy
@@ -195,13 +200,13 @@ const release: StudioRelease | undefined = await loadStudioRelease();
         /* The waiting windows fly out from behind the front one once it has landed; `translate` leaves their turn's
            `transform` alone, and starting at their distance from the middle puts them directly behind it. Each turn is
            two animations on the same clock: `showcase` moves, scales and fades the screen, and `showcase-stack` reorders
-           it. A browser can only hand an animation to the compositor if it can run every property in it, and z-index
+           it, only as screens swap. A browser can only hand an animation to the compositor if it can run every property in it, and z-index
            can't be composited, so together they'd run on the main thread and stutter while a first visit is still loading.
            For the same reason the fly-out's hidden wait is its own animation (shot-wait). */
         .shot {
             animation:
                 showcase 50s cubic-bezier(0.65, 0, 0.35, 1) infinite both,
-                showcase-stack 50s cubic-bezier(0.65, 0, 0.35, 1) infinite both,
+                showcase-stack 50s step-end infinite both,
                 shot-fly 1.6s var(--entrance-ease) backwards,
                 shot-wait 1250ms step-end backwards;
             animation-delay: var(--turn-delay), var(--turn-delay), 1250ms, 0ms;
@@ -222,6 +227,15 @@ const release: StudioRelease | undefined = await loadStudioRelease();
         .shot-7 { --turn-delay: -40s; }
         .shot-8 { --turn-delay: -35s; }
         .shot-9 { --turn-delay: -30s; }
+
+        /* Out of the layout, so a lazy image isn't fetched, until a few seconds before its screen first shows. All delay
+           and no duration, because an animation that's only waiting costs nothing. */
+        .shot:nth-child(n + 6) img { animation: screen-wait 1ms step-end var(--fetch-delay) backwards; }
+        .shot-5 { --fetch-delay: 2.5s; }
+        .shot-6 { --fetch-delay: 7.5s; }
+        .shot-7 { --fetch-delay: 12.5s; }
+        .shot-8 { --fetch-delay: 17.5s; }
+        .shot-9 { --fetch-delay: 22.5s; }
     }
 
     /* Beneath the showcase until the copy has risen clear of it, then back above it, so a screen scaling away passes
@@ -244,6 +258,10 @@ const release: StudioRelease | undefined = await loadStudioRelease();
         from { visibility: hidden; }
     }
 
+    @keyframes screen-wait {
+        from { display: none; }
+    }
+
     @keyframes actions-arrive {
         from { opacity: 0; }
     }
@@ -259,14 +277,13 @@ const release: StudioRelease | undefined = await loadStudioRelease();
         60.1%, 100% { transform: translate(calc(var(--side) * 64%), 0%) scale(0.5) rotateY(calc(var(--side) * -14deg)); opacity: 0; filter: brightness(0.8); }
     }
 
-    /* The stacking order through the same turn, keyframe for keyframe, so the leaving screen stays above the one arriving. */
+    /* The stacking order through the same turn, changing only as a screen leaves and the next arrives. A leaving screen has
+       faded out long before it drops to the back. step-screen-stacks.ts moves this on, one swap at a time. */
     @keyframes showcase-stack {
-        0%, 7.2% { z-index: 1; }
-        10%, 27.2% { z-index: 1; }
-        30%, 47.2% { z-index: 2; }
-        50% { z-index: 4; }
+        0% { z-index: 1; }
+        27.2% { z-index: 2; }
+        47.2% { z-index: 4; }
         57.2% { z-index: 6; }
-        60% { z-index: 6; }
-        60.1%, 100% { z-index: 1; }
+        67.2%, 100% { z-index: 1; }
     }
 </style>

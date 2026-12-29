@@ -1,0 +1,25 @@
+---
+// Fetches a hero's first Studio screenshot with the page, for the visitor's theme only. The images themselves are lazy, so
+// the hidden theme's never downloads, but a lazy image isn't requested until the page is laid out; this makes up the time.
+// `sizes` must match the image's, or the browser fetches a second size. A visitor who has switched theme away from their
+// system's fetches one image they don't need.
+interface Props {
+    readonly screen: string;
+    readonly sizes: string;
+}
+
+const { screen, sizes }: Props = Astro.props;
+const themes: ReadonlyArray<readonly [scheme: string, suffix: string]> = [['light', 'l'], ['dark', 'd']];
+---
+{themes.map(([scheme, suffix]: readonly [scheme: string, suffix: string]) => (
+    <link
+        rel="preload"
+        as="image"
+        type="image/webp"
+        media={`(prefers-color-scheme: ${scheme})`}
+        href={`/onixlabs/images/studio/${screen}-${suffix}.webp`}
+        imagesrcset={`/onixlabs/images/studio/${screen}-${suffix}-856.webp 856w, /onixlabs/images/studio/${screen}-${suffix}.webp 1712w`}
+        imagesizes={sizes}
+        fetchpriority="high"
+    />
+))}

@@ -7,6 +7,10 @@ export interface CircuitTrack {
     readonly path: string;
     readonly tone: 'blue' | 'violet' | 'rose';
     readonly electron: boolean;
+    // The track it's a copy of, on the top side: turned by this many quarters, after mirroring if so.
+    readonly shape: number;
+    readonly turns: number;
+    readonly mirrored: boolean;
     readonly duration: number;
     readonly begin: number;
 }

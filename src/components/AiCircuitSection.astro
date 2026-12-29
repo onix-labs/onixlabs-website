@@ -2,20 +2,21 @@
 import { createHash } from 'node:crypto';
 
 import { buildCircuitTracks } from './build-circuit-tracks';
+import { buildElectronShape } from './build-electron-shape';
 import Button from './Button.astro';
 import type { CircuitTrack } from './circuit-track';
+import type { ElectronShape } from './electron-shape';
 import SectionHeader from './SectionHeader.astro';
 
 // How ONIXLabs uses AI, beside a circuit board whose tracks run in from every side to an AI chip, carrying electrons.
-// The board is two SVGs: the masked tracks and chip are static, and only the electrons repaint, because redrawing that
-// mask every frame would be expensive. Each electron is a head and a tail that are both dashes of its track, so they
-// bend with the corners: the tail a stretching dash, the head a dash too short to see, drawn by its round caps. With
-// pathLength="1" every track measures the same, so all the electrons share one set of keyframes and differ only in
-// timing. The keyframes are computed here and emitted as a stylesheet whose hash is added to the Content Security
-// Policy. They aren't SMIL: Firefox applies SMIL animation of CSS properties as an inline style, which the policy
-// refuses, so there the tails lit their whole tracks and nothing faded. Under reduced motion they're hidden
-// and the board stands still. Colours are set as attributes, not in the CSS, because url(#id) in a stylesheet resolves
-// against the stylesheet. /Engineering-With-AI opens with it, as level 1, with its own lead and actions.
+// The board is an SVG that never changes, and the electrons are elements over it that only move by transform and fade by
+// opacity, so the compositor runs them and the page isn't redrawn. Their glow is a gradient, because a blur would be
+// redrawn on every frame. Each electron is a head and, in each straight run of its track, a tail (build-electron-shape.ts).
+// The sides of the board are the top one turned and mirrored, so electrons share their keyframes with those on the other
+// sides and differ only in timing. The keyframes are computed here and emitted as a stylesheet whose hash is added to the
+// Content Security Policy. Under reduced motion they're hidden and the board stands still. Colours are set as attributes,
+// not in the CSS, because url(#id) in a stylesheet resolves against the stylesheet. /Engineering-With-AI opens with it, as
+// level 1, with its own lead and actions.
 interface Props {
     readonly level?: 1 | 2;
 }
@@ -41,60 +42,23 @@ const glowStops: ReadonlyArray<{ readonly offset: string; readonly opacity: stri
     return { offset: round(distance), opacity: round(glowStrength * strength) };
 });
 
-// An electron crawls away from the far end and accelerates hard into the chip, its tail stretching with its speed. There
-// it stops: its tail draws in behind it as it fades, and it rests out of sight for the rest of its cycle. Distance is
-// sampled against time, because the head and tail must share the same keyframes to stay together.
-const travelShare: number = 0.76;
-const fadeShare: number = 0.14;
-const acceleration: number = 7;
-const longestTail: number = 0.2;
-const sampleCount: number = 24;
-const headLength: number = 0.0001;
-
-// Sampled more finely towards the end, where the distance covered per step is greatest.
-const samples: ReadonlyArray<number> = Array.from({ length: sampleCount + 1 }, (_: unknown, index: number): number => 1 - (1 - index / sampleCount) ** 2);
-
 function round(value: number): string {
     return String(Math.round(value * 10000) / 10000);
 }
 
-function timeAt(distance: number): number {
-    return distance ** (1 / acceleration) * travelShare;
-}
+const shapes: ReadonlyArray<ElectronShape> = tracks
+    .filter((track: CircuitTrack): boolean => track.electron && track.turns === 0)
+    .map((track: CircuitTrack): ElectronShape => buildElectronShape(track.shape, track.points, size));
 
-function tailLength(sample: number): number {
-    return 0.008 + longestTail * sample ** 5;
-}
-
-function percent(time: number): string {
-    return `${round(time * 100)}%`;
-}
-
-const arrived: number = travelShare + fadeShare;
-const collapsed: number = tailLength(0);
-const motion: ReadonlyArray<{ readonly time: number; readonly distance: number; readonly tail: number }> = [
-    ...samples.map((sample: number) => ({ time: sample * travelShare, distance: sample ** acceleration, tail: tailLength(sample) })),
-    { time: arrived, distance: 1, tail: collapsed },
-    { time: 1, distance: 1, tail: collapsed },
-];
-
-// It brightens as it gathers speed, holds, then fades once it has arrived; each easing runs to the next keyframe.
-const glow: ReadonlyArray<{ readonly time: number; readonly opacity: number; readonly easing: string }> = [
-    { time: 0, opacity: 0, easing: 'cubic-bezier(0.7, 0, 0.9, 0.5)' },
-    { time: timeAt(0.5), opacity: 1, easing: 'linear' },
-    { time: travelShare, opacity: 1, easing: 'cubic-bezier(0.3, 0, 0.7, 1)' },
-    { time: arrived, opacity: 0, easing: 'linear' },
-    { time: 1, opacity: 0, easing: 'linear' },
-];
-
-// The head's dash starts where the tail ends, held just short of the track's end so it's still drawn on arrival.
 const electronStyles: string = [
-    `@keyframes electron-glow{${glow.map((key) => `${percent(key.time)}{opacity:${String(key.opacity)};animation-timing-function:${key.easing}}`).join('')}}`,
-    `@keyframes electron-tail{${motion.map((key) => `${percent(key.time)}{stroke-dasharray:${round(key.tail)} 3;stroke-dashoffset:${round(key.tail - key.distance)}}`).join('')}}`,
-    `@keyframes electron-head{${motion.map((key) => `${percent(key.time)}{stroke-dashoffset:${round(-Math.min(key.distance, 1 - headLength))}}`).join('')}}`,
+    ...shapes.map((shape: ElectronShape): string => shape.styles),
     ...electrons.map((track: CircuitTrack): string =>
-        `#electron-${track.id}{--electron-duration:${String(track.duration)}s;--electron-delay:${round(track.begin)}s}`),
+        `#electron-${track.id}{--electron-duration:${String(track.duration)}s;--electron-delay:${round(track.begin)}s;transform:rotate(${String(track.turns * 90)}deg)${track.mirrored ? ' scaleX(-1)' : ''}}`),
 ].join('');
+
+function runsOf(track: CircuitTrack): ReadonlyArray<number> {
+    return shapes.find((shape: ElectronShape): boolean => shape.id === track.shape)?.runs ?? [];
+}
 
 // Undefined where there's no Content Security Policy to add it to: the dev server doesn't apply one.
 Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(electronStyles).digest('base64')}`);
@@ -146,26 +110,16 @@ Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(electronStyles)
             </g>
         </svg>
 
-        <svg class="electrons" viewBox={`0 0 ${String(size)} ${String(size)}`} focusable="false">
-            <defs>
-                <filter id="electron-bloom" filterUnits="userSpaceOnUse" x="0" y="0" width={String(size)} height={String(size)} color-interpolation-filters="sRGB">
-                    <feGaussianBlur stdDeviation="8" result="bloom" />
-                    <feMerge>
-                        <feMergeNode in="bloom" />
-                        <feMergeNode in="bloom" />
-                        <feMergeNode in="SourceGraphic" />
-                    </feMerge>
-                </filter>
-            </defs>
-            <g filter="url(#electron-bloom)">
-                {electrons.map((track: CircuitTrack) => (
-                    <g id={`electron-${track.id}`} class={`electron electron-${track.tone}`}>
-                        <path class="electron-tail" d={track.path} pathLength="1" />
-                        <path class="electron-head" d={track.path} pathLength="1" />
-                    </g>
-                ))}
-            </g>
-        </svg>
+        <div class="electrons">
+            {electrons.map((track: CircuitTrack) => (
+                <div id={`electron-${track.id}`} class={`electron electron-${track.tone} electron-shape-${String(track.shape)}`}>
+                    {runsOf(track).map((run: number) => (
+                        <span class={`electron-run electron-run-${String(run)}`}><span class="electron-tail"></span></span>
+                    ))}
+                    <span class="electron-head"></span>
+                </div>
+            ))}
+        </div>
         <style is:inline set:html={electronStyles}></style>
     </div>
         </div>
@@ -213,19 +167,19 @@ Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(electronStyles)
         width: min(30rem, 115vw);
         aspect-ratio: 1;
         transform: translate(-50%, -50%);
+        /* Off screen, the browser skips the board and its electrons altogether. */
+        content-visibility: auto;
     }
 
-    .board svg {
+    .board svg,
+    .electrons,
+    .electron,
+    .electron-head,
+    .electron-tail {
         position: absolute;
         inset: 0;
         width: 100%;
         height: 100%;
-    }
-
-    /* The same fade as the tracks, so an electron emerges from nothing. */
-    .electrons {
-        -webkit-mask-image: radial-gradient(circle closest-side, #000 58%, transparent 85%);
-        mask-image: radial-gradient(circle closest-side, #000 58%, transparent 85%);
     }
 
     .ai-circuit-content {
@@ -301,29 +255,47 @@ Astro.csp?.insertStyleHash(`sha256-${createHash('sha256').update(electronStyles)
     .electron-violet { --electron: var(--brand-violet); }
     .electron-rose { --electron: var(--brand-rose); }
 
-    /* The keyframes and each electron's duration and delay are in the stylesheet the frontmatter generates. */
-    .electron {
-        animation: electron-glow var(--electron-duration) linear var(--electron-delay) infinite;
+    /* The keyframes, each electron's place and timing, and each run's position are in the stylesheet the frontmatter
+       generates, so the animations here have no name of their own. */
+    .electron-run {
+        position: absolute;
+        height: 3.2%;
+        transform-origin: 0 50%;
     }
 
-    .electron-tail,
-    .electron-head {
-        fill: none;
-        stroke-linecap: round;
-    }
-
+    .electron-head,
     .electron-tail {
-        stroke: var(--electron);
-        stroke-width: 4;
-        animation: electron-tail var(--electron-duration) linear var(--electron-delay) infinite;
+        animation-duration: var(--electron-duration);
+        animation-timing-function: linear;
+        animation-delay: var(--electron-delay);
+        animation-iteration-count: infinite;
     }
 
-    /* A dash too short to see, so all that shows is its round caps: a dot as wide as the stroke. */
-    .electron-head {
-        stroke: #fff;
-        animation: electron-head var(--electron-duration) linear var(--electron-delay) infinite;
-        stroke-width: 12;
-        stroke-dasharray: 0.0001 3;
+    /* A solid line down the middle of its glow. */
+    .electron-tail {
+        background: linear-gradient(
+            transparent,
+            color-mix(in srgb, var(--electron) 4%, transparent) 20%,
+            color-mix(in srgb, var(--electron) 16%, transparent) 38%,
+            color-mix(in srgb, var(--electron) 26%, transparent) 43%,
+            var(--electron) 44%,
+            var(--electron) 56%,
+            color-mix(in srgb, var(--electron) 26%, transparent) 57%,
+            color-mix(in srgb, var(--electron) 16%, transparent) 62%,
+            color-mix(in srgb, var(--electron) 4%, transparent) 80%,
+            transparent
+        );
+        transform-origin: 0 50%;
+    }
+
+    /* The head is as big as the board, so percentages move it in the board's units; the dot is at its top left corner. */
+    .electron-head::before {
+        content: '';
+        position: absolute;
+        width: 5%;
+        height: 5%;
+        translate: -50% -50%;
+        background: radial-gradient(closest-side, #fff 23%, rgba(255, 255, 255, 0.45) 26%, rgba(255, 255, 255, 0.16) 52%, rgba(255, 255, 255, 0.03) 80%, transparent);
     }
 
     @media (prefers-reduced-motion: reduce) {
