@@ -92,8 +92,9 @@ const { name, jobTitle, accent, photo, href, teaser, gitHubUrl, linkedInUrl }: P
         }
     }
 
+    /* Isolated to paint over the photo it overlaps. Not positioned, or the profile link would stretch over this alone. */
     .team-body {
-        position: relative;
+        isolation: isolate;
         display: grid;
         gap: 0.35rem;
         margin-top: -1.25rem;
@@ -109,7 +110,8 @@ const { name, jobTitle, accent, photo, href, teaser, gitHubUrl, linkedInUrl }: P
         text-decoration: none;
     }
 
-    /* The whole tile is the link to the profile; the social links sit above it. */
+    /* Stretched over the whole tile, photo included, so all of it opens the profile. The social links sit above it, beside
+       it in the markup, because a link can't contain another. */
     .team-link::after {
         content: '';
         position: absolute;

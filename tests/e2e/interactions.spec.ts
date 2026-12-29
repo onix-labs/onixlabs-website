@@ -128,3 +128,18 @@ test('an article that names no advert has none', async ({ page }: TestArguments)
 
     await expect(page.locator('.advert')).toHaveCount(0);
 });
+
+test('a team tile opens the profile from its photo, and its social links open their own', async ({ page }: TestArguments): Promise<void> => {
+    await page.goto('/About');
+    const tile: Locator = page.locator('.team-tile').first();
+    const gitHub: Locator = tile.getByRole('link', { name: /on GitHub/u });
+
+    // A trial click fails if anything, such as the profile link, would take the click instead.
+    await gitHub.click({ trial: true });
+    await expect(gitHub).toHaveAttribute('href', /^https:\/\/github\.com\//u);
+
+    // The profile link lies over the photo, so the click goes to the place rather than to the image.
+    await tile.click({ position: { x: 60, y: 60 } });
+
+    await expect(page).toHaveURL(/\/Contributors\/[A-Za-z-]+$/u);
+});
